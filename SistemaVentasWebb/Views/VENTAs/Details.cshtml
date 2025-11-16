@@ -1,0 +1,74 @@
+﻿@model SistemaVentasWebb.VENTA
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Details</h2>
+
+<div>
+    <h4>VENTA</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.NombreCliente)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.NombreCliente)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.DocumentoCliente)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.DocumentoCliente)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.MontoPago)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.MontoPago)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.MontoCambio)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.MontoCambio)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.MontoTotal)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.MontoTotal)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.FechaCreacion)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.FechaCreacion)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.USUARIO.Documento)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.USUARIO.Documento)
+        </dd>
+
+    </dl>
+</div>
+<p>
+    @Html.ActionLink("Edit", "Edit", new { id = Model.IdVenta }) |
+    @Html.ActionLink("Back to List", "Index")
+</p>

@@ -1,0 +1,117 @@
+﻿@model IEnumerable<SistemaVentasWebb.VENTA>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Ventas</h2>
+<style>
+    h2 {
+        color: #007bff;
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+
+    .table {
+        width: 100%;
+        background-color: #e3f2fd; /* Azul claro */
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+
+        .table th, .table td {
+            text-align: center;
+            padding: 12px 8px;
+            vertical-align: middle;
+        }
+
+        .table th {
+            background-color: #bbdefb;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .table tr:hover {
+            background-color: #d1ecf1;
+        }
+
+    a {
+        color: #007bff;
+        text-decoration: none;
+    }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+    p {
+        margin-bottom: 20px;
+    }
+</style>
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.NombreCliente)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.DocumentoCliente)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.MontoPago)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.MontoCambio)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.MontoTotal)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.FechaCreacion)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.USUARIO.Documento)
+        </th>
+        <th></th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        <td>
+            @Html.DisplayFor(modelItem => item.NombreCliente)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.DocumentoCliente)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.MontoPago)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.MontoCambio)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.MontoTotal)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.FechaCreacion)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.USUARIO.Documento)
+        </td>
+        <td>
+            @Html.ActionLink("Edit", "Edit", new { id=item.IdVenta }) |
+            @Html.ActionLink("Details", "Details", new { id=item.IdVenta }) |
+            @Html.ActionLink("Delete", "Delete", new { id=item.IdVenta })
+        </td>
+    </tr>
+}
+
+</table>
