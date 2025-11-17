@@ -1,4 +1,4 @@
-﻿@model SistemaVentasWebb.USUARIO
+﻿@model SistemaVentasWebb.Models.Usuario
 
 @{
     ViewBag.Title = "Create";
@@ -6,15 +6,16 @@
 
 <h2>Create</h2>
 
-
-@using (Html.BeginForm()) 
+@using (Html.BeginForm())
 {
     @Html.AntiForgeryToken()
-    
+
     <div class="form-horizontal">
-        <h4>USUARIO</h4>
+        <h4>Usuario</h4>
         <hr />
         @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <!-- Documento -->
         <div class="form-group">
             @Html.LabelFor(model => model.Documento, htmlAttributes: new { @class = "control-label col-md-2" })
             <div class="col-md-10">
@@ -23,6 +24,7 @@
             </div>
         </div>
 
+        <!-- Nombre Completo -->
         <div class="form-group">
             @Html.LabelFor(model => model.NombreCompleto, htmlAttributes: new { @class = "control-label col-md-2" })
             <div class="col-md-10">
@@ -31,6 +33,7 @@
             </div>
         </div>
 
+        <!-- Correo -->
         <div class="form-group">
             @Html.LabelFor(model => model.Correo, htmlAttributes: new { @class = "control-label col-md-2" })
             <div class="col-md-10">
@@ -39,6 +42,7 @@
             </div>
         </div>
 
+        <!-- Clave -->
         <div class="form-group">
             @Html.LabelFor(model => model.Clave, htmlAttributes: new { @class = "control-label col-md-2" })
             <div class="col-md-10">
@@ -47,14 +51,16 @@
             </div>
         </div>
 
+        <!-- Seleccionar Rol -->
         <div class="form-group">
-            @Html.LabelFor(model => model.IdRol, "IdRol", htmlAttributes: new { @class = "control-label col-md-2" })
+            @Html.LabelFor(model => model.IdRol, "Rol", htmlAttributes: new { @class = "control-label col-md-2" })
             <div class="col-md-10">
-                @Html.DropDownList("IdRol", null, htmlAttributes: new { @class = "form-control" })
+                @Html.DropDownList("IdRol", (SelectList)ViewData["IdRol"], "Seleccione un Rol", new { @class = "form-control" })
                 @Html.ValidationMessageFor(model => model.IdRol, "", new { @class = "text-danger" })
             </div>
         </div>
 
+        <!-- Estado -->
         <div class="form-group">
             @Html.LabelFor(model => model.Estado, htmlAttributes: new { @class = "control-label col-md-2" })
             <div class="col-md-10">
@@ -62,14 +68,6 @@
                     @Html.EditorFor(model => model.Estado)
                     @Html.ValidationMessageFor(model => model.Estado, "", new { @class = "text-danger" })
                 </div>
-            </div>
-        </div>
-
-        <div class="form-group">
-            @Html.LabelFor(model => model.FechaCreacion, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.FechaCreacion, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.FechaCreacion, "", new { @class = "text-danger" })
             </div>
         </div>
 

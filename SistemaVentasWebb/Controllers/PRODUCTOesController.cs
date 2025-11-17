@@ -1,23 +1,29 @@
-﻿using System;
+﻿using SistemaVentasWebb.Interfaces;
+using SistemaVentasWebb.Models;
+using SistemaVentasWebb.Utils;
 using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
 using System.Net;
-using System.Web;
 using System.Web.Mvc;
-using SistemaVentasWebb;
 
 namespace SistemaVentasWebb.Controllers
 {
     public class PRODUCTOesController : Controller
     {
-        private SISTEMA_VENTASZSEntities1 db = new SISTEMA_VENTASZSEntities1();
+        private readonly IProductoService _productoService;
+
+        // Constructor
+        public PRODUCTOesController()
+        {
+            // Usamos el ServiceLocator para obtener la instancia del servicio
+            _productoService = ServiceLocator.Resolve<IProductoService>();
+        }
 
         // GET: PRODUCTOes
         public ActionResult Index()
         {
-            return View(db.PRODUCTO.ToList());
+            // Usamos el servicio para obtener todos los productos
+            IEnumerable<PRODUCTO> productos = _productoService.ObtenerProductos();
+            return View(productos);
         }
 
         // GET: PRODUCTOes/Details/5
@@ -27,12 +33,15 @@ namespace SistemaVentasWebb.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            PRODUCTO pRODUCTO = db.PRODUCTO.Find(id);
-            if (pRODUCTO == null)
+
+            // Usamos el servicio para obtener el producto por ID
+            PRODUCTO producto = _productoService.ObtenerProducto(id.Value);
+            if (producto == null)
             {
                 return HttpNotFound();
             }
-            return View(pRODUCTO);
+
+            return View(producto);
         }
 
         // GET: PRODUCTOes/Create
@@ -42,20 +51,18 @@ namespace SistemaVentasWebb.Controllers
         }
 
         // POST: PRODUCTOes/Create
-        // Para protegerse de ataques de publicación excesiva, habilite las propiedades específicas a las que quiere enlazarse. Para obtener 
-        // más detalles, vea https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include = "IdProducto,Nombre,Descripcion,Estado,PrecioVenta,Stock,FechaCreacion")] PRODUCTO pRODUCTO)
+        public ActionResult Create([Bind(Include = "IdProducto,Nombre,Descripcion,Estado,PrecioVenta,Stock,FechaCreacion")] PRODUCTO producto)
         {
             if (ModelState.IsValid)
             {
-                db.PRODUCTO.Add(pRODUCTO);
-                db.SaveChanges();
+                // Usamos el servicio para agregar el producto
+                _productoService.CrearProducto(producto);
                 return RedirectToAction("Index");
             }
 
-            return View(pRODUCTO);
+            return View(producto);
         }
 
         // GET: PRODUCTOes/Edit/5
@@ -65,28 +72,30 @@ namespace SistemaVentasWebb.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            PRODUCTO pRODUCTO = db.PRODUCTO.Find(id);
-            if (pRODUCTO == null)
+
+            // Usamos el servicio para obtener el producto
+            PRODUCTO producto = _productoService.ObtenerProducto(id.Value);
+            if (producto == null)
             {
                 return HttpNotFound();
             }
-            return View(pRODUCTO);
+
+            return View(producto);
         }
 
         // POST: PRODUCTOes/Edit/5
-        // Para protegerse de ataques de publicación excesiva, habilite las propiedades específicas a las que quiere enlazarse. Para obtener 
-        // más detalles, vea https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include = "IdProducto,Nombre,Descripcion,Estado,PrecioVenta,Stock,FechaCreacion")] PRODUCTO pRODUCTO)
+        public ActionResult Edit([Bind(Include = "IdProducto,Nombre,Descripcion,Estado,PrecioVenta,Stock,FechaCreacion")] PRODUCTO producto)
         {
             if (ModelState.IsValid)
             {
-                db.Entry(pRODUCTO).State = EntityState.Modified;
-                db.SaveChanges();
+                // Usamos el servicio para actualizar el producto
+                _productoService.ActualizarProducto(producto);
                 return RedirectToAction("Index");
             }
-            return View(pRODUCTO);
+
+            return View(producto);
         }
 
         // GET: PRODUCTOes/Delete/5
@@ -96,12 +105,15 @@ namespace SistemaVentasWebb.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            PRODUCTO pRODUCTO = db.PRODUCTO.Find(id);
-            if (pRODUCTO == null)
+
+            // Usamos el servicio para obtener el producto
+            PRODUCTO producto = _productoService.ObtenerProducto(id.Value);
+            if (producto == null)
             {
                 return HttpNotFound();
             }
-            return View(pRODUCTO);
+
+            return View(producto);
         }
 
         // POST: PRODUCTOes/Delete/5
@@ -109,17 +121,17 @@ namespace SistemaVentasWebb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
         {
-            PRODUCTO pRODUCTO = db.PRODUCTO.Find(id);
-            db.PRODUCTO.Remove(pRODUCTO);
-            db.SaveChanges();
+            // Usamos el servicio para eliminar el producto
+            _productoService.EliminarProducto(id);
             return RedirectToAction("Index");
         }
 
+        // Dispose para liberar recursos
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
-                db.Dispose();
+                // No es necesario llamar a Dispose en _productoService porque estamos usando un ServiceLocator
             }
             base.Dispose(disposing);
         }

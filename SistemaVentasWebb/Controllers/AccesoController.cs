@@ -1,102 +1,83 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data.SqlClient;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
-using System.Web;
-using System.Web.Mvc;
+﻿using SistemaVentasWebb.Interfaces;
 using SistemaVentasWebb.Models;
-using System.Data;
-//using System.Data.SqlClient;
+using SistemaVentasWebb.Utils;
+using System.Linq;
+using System.Web.Mvc;
 
 namespace SistemaVentasWebb.Controllers
 {
     public class AccesoController : Controller
     {
-        static string cadena = "Data Source=Gamboa\\SQLEXPRESS; Initial Catalog=SISTEMA_VENTASZS; Integrated Security=True; TrustServerCertificate=True";
+        private readonly IUsuarioService _usuarioService;
 
+        // Constructor
+        public AccesoController()
+        {
+            _usuarioService = ServiceLocator.Resolve<IUsuarioService>();
+        }
+
+        // GET: Acceso/Login
         public ActionResult Login()
         {
             return View();
         }
 
-        public ActionResult Registro()
-        {
-            return View();
-        }
-
-        public ActionResult practica()
-        {
-            return View();
-        }
-
+        // POST: Acceso/Login
         [HttpPost]
-        public ActionResult Login(Usuario oUsuario)
+        [ValidateAntiForgeryToken] // Asegúrate de validar el token de antifalsificación
+        public ActionResult Login(string correo, string clave)
         {
-            Usuario usuarioEncontrado = null;
-            string mensaje = "";
+            // Verificación si los campos de correo y clave están vacíos
+            if (string.IsNullOrEmpty(correo) || string.IsNullOrEmpty(clave))
+            {
+                ModelState.AddModelError("", "Correo y clave son requeridos.");
+                return View();
+            }
 
             if (ModelState.IsValid)
             {
-                string claveEncriptada = ConvertirSha256(oUsuario.Clave);
+                // Encriptar la clave antes de compararla (si estás usando SHA256)
+                string claveEncriptada = ConvertirSha256(clave);
 
-                using (SqlConnection cn = new SqlConnection(cadena))
+                // Depuración: Mostrar los datos recibidos
+                System.Diagnostics.Debug.WriteLine($"Correo: {correo}, Clave: {claveEncriptada}");
+
+                // Usamos el servicio para verificar el usuario
+                var usuario = _usuarioService.ObtenerUsuarios()
+                    .FirstOrDefault(u => u.Correo == correo && u.Clave == claveEncriptada);
+
+                // Depuración: Verificar si el usuario se encontró
+                if (usuario != null)
                 {
-                    string query = "SELECT IdUsuario, Correo, Documento FROM Usuario WHERE Correo = @Correo AND Clave = @Clave AND Estado = 1";
-                    SqlCommand cmd = new SqlCommand(query, cn);
-                    cmd.Parameters.AddWithValue("@Correo", oUsuario.Correo);
-                    cmd.Parameters.AddWithValue("@Clave", claveEncriptada);
-
-                    cn.Open();
-                    using (SqlDataReader dr = cmd.ExecuteReader())
-                    {
-                        if (dr.Read())
-                        {
-                            usuarioEncontrado = new Usuario()
-                            {
-                                IdUsuario = Convert.ToInt32(dr["IdUsuario"]),
-                                Correo = dr["Correo"].ToString(),
-                                Documento = dr["Documento"].ToString()
-                            };
-                        }
-                    }
-                }
-
-                if (usuarioEncontrado != null)
-                {
-                    Session["Usuario"] = usuarioEncontrado;
-                    return RedirectToAction("index", "Home");
+                    // Si el usuario es encontrado, se guarda en la sesión
+                    Session["Usuario"] = usuario;
+                    return RedirectToAction("Index", "Home"); // Redirigir a la página principal después del login
                 }
                 else
                 {
-                    mensaje = "Correo o contraseña incorrectos, o usuario inactivo.";
+                    // Si el usuario no se encuentra, agregar error al ModelState
+                    ModelState.AddModelError("", "Correo o clave incorrectos.");
                 }
             }
-            else
-            {
-                mensaje = "Debe completar los campos requeridos.";
-            }
-
-            ViewData["Mensaje"] = mensaje;
             return View();
         }
 
-        // Método para encriptar clave usuario
+        // GET: Acceso/Logout
+        public ActionResult Logout()
+        {
+            Session.Clear();  // Limpiar la sesión
+            return RedirectToAction("Login");  // Redirigir al login
+        }
+
+        // Método para encriptar clave usuario (SHA-256)
         public static string ConvertirSha256(string texto)
         {
-            StringBuilder Sb = new StringBuilder();
-            using (SHA256 hash = SHA256.Create())
+            // Usar el algoritmo SHA-256 para encriptar la contraseña
+            using (var sha256 = System.Security.Cryptography.SHA256.Create())
             {
-                Encoding enc = Encoding.UTF8;
-                byte[] result = hash.ComputeHash(enc.GetBytes(texto));
-
-                foreach (byte b in result)
-                {
-                    Sb.Append(b.ToString("x2"));
-                }
+                byte[] bytes = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(texto));
+                return string.Concat(bytes.Select(b => b.ToString("x2")));
             }
-            return Sb.ToString();
         }
     }
 }

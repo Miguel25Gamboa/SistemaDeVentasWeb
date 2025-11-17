@@ -19,7 +19,10 @@
             <div id="login-row" class="row justify-content-center align-items-center">
                 <div id="login-column" class="col-md-6">
                     <div id="login-box" class="col-md-12">
-                        <form id="login-form" class="form" action="" method="post">
+                        <!-- Agregamos el formulario con @Html.AntiForgeryToken() -->
+                        @using (Html.BeginForm())
+                        {
+                            @Html.AntiForgeryToken() <!-- Este es el campo de antifalsificación -->
                             <h3 class="text-center text-info">Login</h3>
                             <div class="form-group">
                                 <label for="Correo" class="text-info">Correo:</label><br>
@@ -38,7 +41,7 @@
                                     <span class="text-danger">@ViewData["Mensaje"]</span>
                                 }
                             </div>
-                        </form>
+                        }
                     </div>
                 </div>
             </div>

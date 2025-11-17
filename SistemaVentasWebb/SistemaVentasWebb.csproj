@@ -144,6 +144,18 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Interfaces\IClienteRepository.cs" />
+    <Compile Include="Interfaces\IClienteService.cs" />
+    <Compile Include="Interfaces\IProductoRepository.cs" />
+    <Compile Include="Interfaces\IProductoService.cs" />
+    <Compile Include="Interfaces\IReposiroty.cs" />
+    <Compile Include="Interfaces\IRolServices.cs" />
+    <Compile Include="Interfaces\IUnitOfWork.cs" />
+    <Compile Include="Interfaces\IUsuarioRepository.cs" />
+    <Compile Include="Interfaces\IUsuarioService.cs" />
+    <Compile Include="Interfaces\IVentaRepository.cs" />
+    <Compile Include="Interfaces\IVentaService.cs" />
+    <Compile Include="Interfaces\RolRepository.cs" />
     <Compile Include="Model2.Context.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -159,6 +171,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Model2.edmx</DependentUpon>
     </Compile>
+    <Compile Include="Models\ROL.cs" />
     <Compile Include="Models\Usuario.cs" />
     <Compile Include="PERMISO.cs">
       <DependentUpon>Model2.tt</DependentUpon>
@@ -172,15 +185,29 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
       <DependentUpon>Settings.settings</DependentUpon>
     </Compile>
+    <Compile Include="Repositories\ClienteRepository.cs" />
+    <Compile Include="Repositories\ProductoRepository.cs" />
+    <Compile Include="Repositories\Repository.cs" />
+    <Compile Include="Repositories\RolRepository.cs" />
+    <Compile Include="Repositories\UnitOfWork.cs" />
+    <Compile Include="Repositories\UsuarioRepository.cs" />
+    <Compile Include="Repositories\VentaRepository.cs" />
     <Compile Include="ROL.cs">
       <DependentUpon>Model2.tt</DependentUpon>
     </Compile>
+    <Compile Include="Services\ClienteService.cs" />
+    <Compile Include="Services\ProductoService.cs" />
+    <Compile Include="Services\RolService.cs" />
+    <Compile Include="Services\UsuarioService.cs" />
+    <Compile Include="Services\VentaService.cs" />
     <Compile Include="sysdiagrams.cs">
       <DependentUpon>Model2.tt</DependentUpon>
     </Compile>
     <Compile Include="USUARIO.cs">
       <DependentUpon>Model2.tt</DependentUpon>
     </Compile>
+    <Compile Include="Utils\ConexionSingleton.cs" />
+    <Compile Include="Utils\ServiceLocator.cs" />
     <Compile Include="VENTA.cs">
       <DependentUpon>Model2.tt</DependentUpon>
     </Compile>
@@ -310,7 +337,11 @@
     <Content Include="Scripts\jquery-3.7.0.min.map" />
   </ItemGroup>
   <ItemGroup>
+    <Service Include="{4A0DDDB5-7A95-4FBF-97CC-616D07737A77}" />
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup>
+    <TypeScriptCompile Include="Utils\HashHelper.tsx" />
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>

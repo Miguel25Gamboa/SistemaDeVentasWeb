@@ -1,24 +1,29 @@
-﻿using System;
+﻿using SistemaVentasWebb.Interfaces;
+using SistemaVentasWebb.Models;
+using SistemaVentasWebb.Utils;
 using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
 using System.Net;
-using System.Web;
 using System.Web.Mvc;
-using SistemaVentasWebb;
 
 namespace SistemaVentasWebb.Controllers
 {
     public class VENTAsController : Controller
     {
-        private SISTEMA_VENTASZSEntities1 db = new SISTEMA_VENTASZSEntities1();
+        private readonly IVentaService _ventaService;
+
+        // Constructor
+        public VENTAsController()
+        {
+            // Usamos el ServiceLocator para obtener la instancia del servicio
+            _ventaService = ServiceLocator.Resolve<IVentaService>();
+        }
 
         // GET: VENTAs
         public ActionResult Index()
         {
-            var vENTA = db.VENTA.Include(v => v.USUARIO);
-            return View(vENTA.ToList());
+            // Usamos el servicio para obtener todas las ventas
+            IEnumerable<VENTA> ventas = _ventaService.ObtenerVentas();
+            return View(ventas);
         }
 
         // GET: VENTAs/Details/5
@@ -28,37 +33,36 @@ namespace SistemaVentasWebb.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            VENTA vENTA = db.VENTA.Find(id);
-            if (vENTA == null)
+
+            // Usamos el servicio para obtener la venta por ID
+            VENTA venta = _ventaService.ObtenerVenta(id.Value);
+            if (venta == null)
             {
                 return HttpNotFound();
             }
-            return View(vENTA);
+
+            return View(venta);
         }
 
         // GET: VENTAs/Create
         public ActionResult Create()
         {
-            ViewBag.IdUsuario = new SelectList(db.USUARIO, "IdUsuario", "Documento");
             return View();
         }
 
         // POST: VENTAs/Create
-        // Para protegerse de ataques de publicación excesiva, habilite las propiedades específicas a las que quiere enlazarse. Para obtener 
-        // más detalles, vea https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include = "IdVenta,IdUsuario,NombreCliente,DocumentoCliente,MontoPago,MontoCambio,MontoTotal,FechaCreacion")] VENTA vENTA)
+        public ActionResult Create([Bind(Include = "IdVenta,IdCliente,FechaVenta,Total")] VENTA venta)
         {
             if (ModelState.IsValid)
             {
-                db.VENTA.Add(vENTA);
-                db.SaveChanges();
+                // Usamos el servicio para agregar la venta
+                _ventaService.CrearVenta(venta);
                 return RedirectToAction("Index");
             }
 
-            ViewBag.IdUsuario = new SelectList(db.USUARIO, "IdUsuario", "Documento", vENTA.IdUsuario);
-            return View(vENTA);
+            return View(venta);
         }
 
         // GET: VENTAs/Edit/5
@@ -68,30 +72,30 @@ namespace SistemaVentasWebb.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            VENTA vENTA = db.VENTA.Find(id);
-            if (vENTA == null)
+
+            // Usamos el servicio para obtener la venta
+            VENTA venta = _ventaService.ObtenerVenta(id.Value);
+            if (venta == null)
             {
                 return HttpNotFound();
             }
-            ViewBag.IdUsuario = new SelectList(db.USUARIO, "IdUsuario", "Documento", vENTA.IdUsuario);
-            return View(vENTA);
+
+            return View(venta);
         }
 
         // POST: VENTAs/Edit/5
-        // Para protegerse de ataques de publicación excesiva, habilite las propiedades específicas a las que quiere enlazarse. Para obtener 
-        // más detalles, vea https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include = "IdVenta,IdUsuario,NombreCliente,DocumentoCliente,MontoPago,MontoCambio,MontoTotal,FechaCreacion")] VENTA vENTA)
+        public ActionResult Edit([Bind(Include = "IdVenta,IdCliente,FechaVenta,Total")] VENTA venta)
         {
             if (ModelState.IsValid)
             {
-                db.Entry(vENTA).State = EntityState.Modified;
-                db.SaveChanges();
+                // Usamos el servicio para actualizar la venta
+                _ventaService.ActualizarVenta(venta);
                 return RedirectToAction("Index");
             }
-            ViewBag.IdUsuario = new SelectList(db.USUARIO, "IdUsuario", "Documento", vENTA.IdUsuario);
-            return View(vENTA);
+
+            return View(venta);
         }
 
         // GET: VENTAs/Delete/5
@@ -101,12 +105,15 @@ namespace SistemaVentasWebb.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            VENTA vENTA = db.VENTA.Find(id);
-            if (vENTA == null)
+
+            // Usamos el servicio para obtener la venta
+            VENTA venta = _ventaService.ObtenerVenta(id.Value);
+            if (venta == null)
             {
                 return HttpNotFound();
             }
-            return View(vENTA);
+
+            return View(venta);
         }
 
         // POST: VENTAs/Delete/5
@@ -114,17 +121,17 @@ namespace SistemaVentasWebb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
         {
-            VENTA vENTA = db.VENTA.Find(id);
-            db.VENTA.Remove(vENTA);
-            db.SaveChanges();
+            // Usamos el servicio para eliminar la venta
+            _ventaService.EliminarVenta(id);
             return RedirectToAction("Index");
         }
 
+        // Dispose para liberar recursos
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
-                db.Dispose();
+                // No es necesario llamar a Dispose en _ventaService porque estamos usando un ServiceLocator
             }
             base.Dispose(disposing);
         }

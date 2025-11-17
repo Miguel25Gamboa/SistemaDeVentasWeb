@@ -1,23 +1,29 @@
-﻿using System;
+﻿using SistemaVentasWebb.Interfaces;
+using SistemaVentasWebb.Models;
+using SistemaVentasWebb.Utils;
 using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
 using System.Net;
-using System.Web;
 using System.Web.Mvc;
-using SistemaVentasWebb;
 
 namespace SistemaVentasWebb.Controllers
 {
     public class CLIENTEsController : Controller
     {
-        private SISTEMA_VENTASZSEntities1 db = new SISTEMA_VENTASZSEntities1();
+        private readonly IClienteService _clienteService;
+
+        // Constructor
+        public CLIENTEsController()
+        {
+            // Usamos el ServiceLocator para obtener la instancia del servicio
+            _clienteService = ServiceLocator.Resolve<IClienteService>();
+        }
 
         // GET: CLIENTEs
         public ActionResult Index()
         {
-            return View(db.CLIENTE.ToList());
+            // Usamos el servicio para obtener todos los clientes
+            IEnumerable<CLIENTE> clientes = _clienteService.ObtenerClientes();
+            return View(clientes);
         }
 
         // GET: CLIENTEs/Details/5
@@ -27,12 +33,15 @@ namespace SistemaVentasWebb.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            CLIENTE cLIENTE = db.CLIENTE.Find(id);
-            if (cLIENTE == null)
+
+            // Usamos el servicio para obtener el cliente por ID
+            CLIENTE cliente = _clienteService.ObtenerCliente(id.Value);
+            if (cliente == null)
             {
                 return HttpNotFound();
             }
-            return View(cLIENTE);
+
+            return View(cliente);
         }
 
         // GET: CLIENTEs/Create
@@ -42,20 +51,18 @@ namespace SistemaVentasWebb.Controllers
         }
 
         // POST: CLIENTEs/Create
-        // Para protegerse de ataques de publicación excesiva, habilite las propiedades específicas a las que quiere enlazarse. Para obtener 
-        // más detalles, vea https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include = "IdCliente,Documento,NombreCompleto,Correo,Telefono,Estado,FechaCreacion")] CLIENTE cLIENTE)
+        public ActionResult Create([Bind(Include = "IdCliente,Nombre,Correo,Telefono,Direccion")] CLIENTE cliente)
         {
             if (ModelState.IsValid)
             {
-                db.CLIENTE.Add(cLIENTE);
-                db.SaveChanges();
+                // Usamos el servicio para agregar el cliente
+                _clienteService.CrearCliente(cliente);
                 return RedirectToAction("Index");
             }
 
-            return View(cLIENTE);
+            return View(cliente);
         }
 
         // GET: CLIENTEs/Edit/5
@@ -65,28 +72,30 @@ namespace SistemaVentasWebb.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            CLIENTE cLIENTE = db.CLIENTE.Find(id);
-            if (cLIENTE == null)
+
+            // Usamos el servicio para obtener el cliente
+            CLIENTE cliente = _clienteService.ObtenerCliente(id.Value);
+            if (cliente == null)
             {
                 return HttpNotFound();
             }
-            return View(cLIENTE);
+
+            return View(cliente);
         }
 
         // POST: CLIENTEs/Edit/5
-        // Para protegerse de ataques de publicación excesiva, habilite las propiedades específicas a las que quiere enlazarse. Para obtener 
-        // más detalles, vea https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include = "IdCliente,Documento,NombreCompleto,Correo,Telefono,Estado,FechaCreacion")] CLIENTE cLIENTE)
+        public ActionResult Edit([Bind(Include = "IdCliente,Nombre,Correo,Telefono,Direccion")] CLIENTE cliente)
         {
             if (ModelState.IsValid)
             {
-                db.Entry(cLIENTE).State = EntityState.Modified;
-                db.SaveChanges();
+                // Usamos el servicio para actualizar el cliente
+                _clienteService.ActualizarCliente(cliente);
                 return RedirectToAction("Index");
             }
-            return View(cLIENTE);
+
+            return View(cliente);
         }
 
         // GET: CLIENTEs/Delete/5
@@ -96,12 +105,15 @@ namespace SistemaVentasWebb.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            CLIENTE cLIENTE = db.CLIENTE.Find(id);
-            if (cLIENTE == null)
+
+            // Usamos el servicio para obtener el cliente
+            CLIENTE cliente = _clienteService.ObtenerCliente(id.Value);
+            if (cliente == null)
             {
                 return HttpNotFound();
             }
-            return View(cLIENTE);
+
+            return View(cliente);
         }
 
         // POST: CLIENTEs/Delete/5
@@ -109,17 +121,17 @@ namespace SistemaVentasWebb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
         {
-            CLIENTE cLIENTE = db.CLIENTE.Find(id);
-            db.CLIENTE.Remove(cLIENTE);
-            db.SaveChanges();
+            // Usamos el servicio para eliminar el cliente
+            _clienteService.EliminarCliente(id);
             return RedirectToAction("Index");
         }
 
+        // Dispose para liberar recursos
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
-                db.Dispose();
+                // No es necesario llamar a Dispose en _clienteService porque estamos usando un ServiceLocator
             }
             base.Dispose(disposing);
         }
